@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - ألف عالم</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #f0f4f8; }
+        .sidebar { background: #1e3a8a; }
+        .card { background: white; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .stat-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .empty-box { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 24px; text-align: center; color: #64748b; }
+        .modal-overlay { background: rgba(0,0,0,0.5); position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 50; }
+        .modal-overlay.active { display: flex; }
+    </style>
+</head>
+<body class="flex min-h-screen">
+
+    <!-- Sidebar -->
+    <aside class="sidebar w-64 text-white p-4 flex flex-col justify-between hidden md:flex">
+        <div>
+            <div class="flex items-center gap-2 mb-8">
+                <span class="text-3xl">📖</span>
+                <div>
+                    <h1 class="text-xl font-black text-yellow-400">ألف عالم</h1>
+                    <p class="text-xs text-blue-200">كل قصة .. عالم جديد</p>
+                </div>
+            </div>
+
+            <div class="text-center mb-6">
+                <img src="https://i.pravatar.cc/100?img=12" alt="avatar" class="w-16 h-16 rounded-full mx-auto border-2 border-yellow-400">
+                <p class="mt-2 font-bold">يوسف علاء</p>
+                <p class="text-xs text-blue-300">مدير الموقع</p>
+                <span class="inline-block mt-1 bg-green-500 text-white text-[10px] px-2 py-0.5 rounded-full">الموقع جديد 🌱</span>
+            </div>
+
+            <nav class="space-y-2 text-sm">
+                <a href="#" class="flex items-center gap-2 bg-yellow-500 text-blue-900 font-bold px-3 py-2 rounded-lg">🏠 لوحة التحكم</a>
+                <a href="#" class="flex items-center gap-2 hover:bg-blue-800 px-3 py-2 rounded-lg">📚 إدارة القصص <span id="storyCountNav" class="mr-auto bg-blue-700 text-xs px-2 rounded-full">0</span></a>
+                <a href="#" class="flex items-center gap-2 hover:bg-blue-800 px-3 py-2 rounded-lg">🎬 إدارة الفيديوهات <span id="videoCountNav" class="mr-auto bg-blue-700 text-xs px-2 rounded-full">0</span></a>
+                <a href="#" class="flex items-center gap-2 hover:bg-blue-800 px-3 py-2 rounded-lg">🗂️ تصنيفات المحتوى</a>
+                <a href="#" class="flex items-center gap-2 hover:bg-blue-800 px-3 py-2 rounded-lg">👥 إدارة المستخدمين</a>
+                <a href="#" class="flex items-center gap-2 hover:bg-blue-800 px-3 py-2 rounded-lg">📊 الإحصائيات</a>
+                <a href="#" class="flex items-center gap-2 hover:bg-blue-800 px-3 py-2 rounded-lg">⚙️ الإعدادات</a>
+                <a href="#" class="flex items-center gap-2 hover:bg-blue-800 px-3 py-2 rounded-lg">🎨 المظهر والتصميم</a>
+                <a href="#" class="flex items-center gap-2 hover:bg-blue-800 px-3 py-2 rounded-lg">🎧 المساعدة والدعم</a>
+            </nav>
+        </div>
+        <button class="bg-yellow-500 text-blue-900 font-bold py-2 rounded-lg mt-4">🚪 تسجيل الخروج</button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 overflow-y-auto">
+        <!-- Top Bar -->
+        <div class="flex justify-between items-center mb-6">
+            <div class="bg-white px-4 py-2 rounded-full shadow flex items-center gap-2 w-1/2 md:w-1/3">
+                <span>🔍</span>
+                <input type="text" placeholder="ابحث في الموقع..." class="w-full outline-none text-sm">
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="relative">
+                    <span class="text-xl">🔔</span>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full">0</span>
+                </div>
+                <span class="text-xl">⛶</span>
+                <button class="bg-blue-900 text-white px-4 py-1 rounded-full text-sm">زيارة الموقع ↗</button>
+                <button onclick="clearAllData()" class="bg-red-500 text-white px-3 py-1 rounded-full text-xs">🗑️ مسح الكل</button>
+            </div>
+        </div>
+
+        <!-- Welcome Banner -->
+        <div class="bg-gradient-to-l from-blue-600 to-blue-900 rounded-2xl p-6 text-white mb-6 flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-black">مرحباً بك في لوحة تحكم ألف عالم 👋</h2>
+                <p class="text-sm text-blue-200">موقعك جاهز للانطلاق! ابدأ بإضافة أول قصة أو فيديو 🌱</p>
+            </div>
+            <span class="text-6xl">📖</span>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="card p-4">
+                <div class="flex items-center gap-2">
+                    <div class="stat-icon bg-purple-100 text-purple-600">▶️</div>
+                    <div>
+                        <p class="text-xs text-gray-500">إجمالي المشاهدات</p>
+                        <p id="totalViews" class="text-2xl font-black text-gray-800">0</p>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-400 mt-2">تزيد مع المشاهدات</p>
+            </div>
+            <div class="card p-4">
+                <div class="flex items-center gap-2">
+                    <div class="stat-icon bg-green-100 text-green-600">👥</div>
+                    <div>
+                        <p class="text-xs text-gray-500">إجمالي الزوار</p>
+                        <p id="totalVisitors" class="text-2xl font-black text-gray-800">0</p>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-400 mt-2">في انتظار أول زائر</p>
+            </div>
+            <div class="card p-4">
+                <div class="flex items-center gap-2">
+                    <div class="stat-icon bg-orange-100 text-orange-600">📚</div>
+                    <div>
+                        <p class="text-xs text-gray-500">عدد القصص</p>
+                        <p id="totalStories" class="text-2xl font-black text-gray-800">0</p>
+                    </div>
+                </div>
+                <p class="text-xs text-orange-500 mt-2">➕ أضف أول قصة</p>
+            </div>
+            <div class="card p-4">
+                <div class="flex items-center gap-2">
+                    <div class="stat-icon bg-blue-100 text-blue-600">🎬</div>
+                    <div>
+                        <p class="text-xs text-gray-500">عدد الفيديوهات</p>
+                        <p id="totalVideos" class="text-2xl font-black text-gray-800">0</p>
+                    </div>
+                </div>
+                <p class="text-xs text-blue-500 mt-2">➕ أضف أول فيديو</p>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap gap-3 mb-6">
+            <button onclick="openModal('story')" class="bg-blue-900 text-white px-5 py-2 rounded-full font-bold text-sm shadow hover:bg-blue-800">➕ إضافة قصة جديدة</button>
+            <button onclick="openModal('video')" class="bg-green-600 text-white px-5 py-2 rounded-full font-bold text-sm shadow hover:bg-green-700">🎬 إضافة فيديو جديد</button>
+        </div>
+
+        <!-- Charts & Lists -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Chart -->
+            <div class="card p-4">
+                <h3 class="font-bold mb-4">إحصائيات الموقع (آخر 30 يوم)</h3>
+                <div id="chartEmpty" class="empty-box">
+                    <p class="text-4xl mb-2">📊</p>
+                    <p class="text-sm font-bold">لا توجد إحصائيات بعد</p>
+                    <p class="text-xs mt-1">ستظهر الرسوم البيانية بمجرد إضافة محتوى.</p>
+                </div>
+                <canvas id="siteChart" class="hidden"></canvas>
+            </div>
+
+            <!-- Top Stories -->
+            <div class="card p-4">
+                <h3 class="font-bold mb-4">⭐ أكثر القصص مشاهدة</h3>
+                <div id="topStoriesEmpty" class="empty-box">
+                    <p class="text-4xl mb-2">📚</p>
+                    <p class="text-sm font-bold">لا توجد قصص بعد</p>
+                    <p class="text-xs mt-1 mb-3">ابدأ بإضافة أول قصة لتظهر هنا.</p>
+                    <button onclick="openModal('story')" class="bg-blue-900 text-white text-xs px-4 py-2 rounded-full">➕ إضافة قصة جديدة</button>
+                </div>
+                <ul id="topStoriesList" class="space-y-3 hidden"></ul>
+            </div>
+
+            <!-- Recent Updates -->
+            <div class="card p-4">
+                <h3 class="font-bold mb-4">📢 آخر التحديثات</h3>
+                <div id="updatesEmpty" class="empty-box">
+                    <p class="text-4xl mb-2">🕒</p>
+                    <p class="text-sm font-bold">لا توجد تحديثات حديثة</p>
+                    <p class="text-xs mt-1">أي إضافة جديدة ستظهر هنا تلقائياً.</p>
+                </div>
+                <ul id="updatesList" class="space-y-2 hidden"></ul>
+            </div>
+
+            <!-- Categories -->
+            <div class="card p-4">
+                <h3 class="font-bold mb-4">📊 التصنيفات الأكثر استخداماً</h3>
+                <div id="categoriesEmpty" class="empty-box">
+                    <p class="text-4xl mb-2">🗂️</p>
+                    <p class="text-sm font-bold">لم يتم إضافة تصنيفات بعد</p>
+                    <p class="text-xs mt-1">أضف قصصاً وتصنيفاتها لتظهر النسب هنا.</p>
+                </div>
+                <div id="categoriesList" class="hidden"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Form -->
+    <div id="modalOverlay" class="modal-overlay">
+        <div class="bg-white rounded-2xl p-6 w-11/12 md:w-1/3 shadow-2xl">
+            <h3 id="modalTitle" class="text-xl font-black mb-4">إضافة قصة جديدة</h3>
+            <form id="addForm" onsubmit="saveItem(event)">
+                <input type="hidden" id="itemType" value="story">
+                <div class="mb-3">
+                    <label class="block text-sm font-bold mb-1">العنوان</label>
+                    <input type="text" id="itemTitle" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500">
+                </div>
+                <div class="mb-3">
+                    <label class="block text-sm font-bold mb-1">التصنيف</label>
+                    <select id="itemCategory" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none">
+                        <option value="خيال وفانتازيا">🐉 خيال وفانتازيا</option>
+                        <option value="ألغاز وغموض">🕵️‍♂️ ألغاز وغموض</option>
+                        <option value="علوم ومعرفة">🧪 علوم ومعرفة</option>
+                        <option value="تاريخ وحضارات">🏛️ تاريخ وحضارات</option>
+                        <option value="فضاء وكواكب">🪐 فضاء وكواكب</option>
+                        <option value="بحار ومحيطات">🚢 بحار ومحيطات</option>
+                        <option value="حيوانات">🦁 حيوانات</option>
+                        <option value="قصص ممتعة">👑 قصص ممتعة</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-bold mb-1">المشاهدات (اختياري)</label>
+                    <input type="number" id="itemViews" value="0" min="0" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500">
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal()" class="bg-gray-200 px-4 py-2 rounded-lg text-sm font-bold">إلغاء</button>
+                    <button type="submit" class="bg-blue-900 text-white px-6 py-2 rounded-lg text-sm font-bold">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data layer using LocalStorage
+        const STORAGE_KEY = 'alf3alam_data';
+
+        function getData() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : { stories: [], videos: [], visitors: 0 };
+        }
+
+        function setData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            renderAll();
+        }
+
+        function openModal(type) {
+            document.getElementById('modalTitle').innerText = type === 'story' ? 'إضافة قصة جديدة' : 'إضافة فيديو جديد';
+            document.getElementById('itemType').value = type;
+            document.getElementById('addForm').reset();
+            document.getElementById('itemViews').value = 0;
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        function saveItem(e) {
+            e.preventDefault();
+            const type = document.getElementById('itemType').value;
+            const title = document.getElementById('itemTitle').value.trim();
+            const category = document.getElementById('itemCategory').value;
+            const views = parseInt(document.getElementById('itemViews').value) || 0;
+
+            if (!title) return;
+
+            const data = getData();
+            const newItem = {
+                id: Date.now(),
+                title,
+                category,
+                views,
+                date: new Date().toISOString()
+            };
+
+            if (type === 'story') data.stories.push(newItem);
+            else data.videos.push(newItem);
+
+            setData(data);
+            closeModal();
+        }
+
+        function deleteItem(type, id) {
+            const data = getData();
+            if (type === 'story') {
+                data.stories = data.stories.filter(s => s.id !== id);
+            } else {
+                data.videos = data.videos.filter(v => v.id !== id);
+            }
+            setData(data);
+        }
+
+        function clearAllData() {
+            if (confirm('هل أنت متأكد من مسح كل البيانات؟')) {
+                localStorage.removeItem(STORAGE_KEY);
+                renderAll();
+            }
+        }
+
+        let chartInstance = null;
+
+        function renderAll() {
+            const data = getData();
+            const totalStories = data.stories.length;
+            const totalVideos = data.videos.length;
+            const totalViews = data.stories.reduce((s, x) => s + x.views, 0) + data.videos.reduce((s, x) => s + x.views, 0);
+
+            // Counters
+            document.getElementById('totalStories').innerText = totalStories;
+            document.getElementById('totalVideos').innerText = totalVideos;
+            document.getElementById('totalViews').innerText = totalViews.toLocaleString();
+            document.getElementById('totalVisitors').innerText = data.visitors.toLocaleString();
+            document.getElementById('storyCountNav').innerText = totalStories;
+            document.getElementById('videoCountNav').innerText = totalVideos;
+
+            // Top Stories
+            const topStoriesList = document.getElementById('topStoriesList');
+            const topStoriesEmpty = document.getElementById('topStoriesEmpty');
+            const sortedStories = [...data.stories].sort((a, b) => b.views - a.views).slice(0, 5);
+
+            if (sortedStories.length === 0) {
+                topStoriesList.classList.add('hidden');
+                topStoriesEmpty.classList.remove('hidden');
+            } else {
+                topStoriesEmpty.classList.add('hidden');
+                topStoriesList.classList.remove('hidden');
+                topStoriesList.innerHTML = sortedStories.map((s, i) => `
+                    <li class="flex items-center gap-2 border-b pb-2">
+                        <span class="bg-yellow-400 text-white px-2 py-1 rounded text-xs font-bold">${i + 1}</span>
+                        <span class="font-bold text-sm">${s.title}</span>
+                        <span class="text-xs text-gray-500 mr-auto">${s.views.toLocaleString()} مشاهدة</span>
+                        <button onclick="deleteItem('story', ${s.id})" class="text-red-400 text-xs">✖</button>
+                    </li>
+                `).join('');
+            }
+
+            // Updates
+            const updatesList = document.getElementById('updatesList');
+            const updatesEmpty = document.getElementById('updatesEmpty');
+            const allUpdates = [
+                ...data.stories.map(s => ({ ...s, type: 'قصة جديدة', icon: '📚' })),
+                ...data.videos.map(v => ({ ...v, type: 'فيديو جديد', icon: '🎬' }))
+            ].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+
+            if (allUpdates.length === 0) {
+                updatesList.classList.add('hidden');
+                updatesEmpty.classList.remove('hidden');
+            } else {
+                updatesEmpty.classList.add('hidden');
+                updatesList.classList.remove('hidden');
+                updatesList.innerHTML = allUpdates.map(u => `
+                    <li class="flex items-center gap-2 border-b pb-2 text-sm">
+                        <span>${u.icon}</span>
+                        <span class="font-bold">${u.title}</span>
+                        <span class="text-xs text-gray-400 mr-auto">${u.type}</span>
+                    </li>
+                `).join('');
+            }
+
+            // Categories
+            const categoriesList = document.getElementById('categoriesList');
+            const categoriesEmpty = document.getElementById('categoriesEmpty');
+            const catCounts = {};
+            [...data.stories, ...data.videos].forEach(item => {
+                catCounts[item.category] = (catCounts[item.category] || 0) + 1;
+            });
+            const catEntries = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
+
+            if (catEntries.length === 0) {
+                categoriesList.classList.add('hidden');
+                categoriesEmpty.classList.remove('hidden');
+            } else {
+                categoriesEmpty.classList.add('hidden');
+                categoriesList.classList.remove('hidden');
+                const total = catEntries.reduce((s, [, c]) => s + c, 0);
+                categoriesList.innerHTML = catEntries.map(([name, count]) => {
+                    const pct = Math.round((count / total) * 100);
+                    return `
+                        <div class="mb-2">
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span>${name}</span>
+                                <span>${pct}%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-blue-600 h-2 rounded-full" style="width:${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Chart
+            const chartEmpty = document.getElementById('chartEmpty');
+            const chartCanvas = document.getElementById('siteChart');
+            if (allUpdates.length === 0) {
+                chartEmpty.classList.remove('hidden');
+                chartCanvas.classList.add('hidden');
+                if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+            } else {
+                chartEmpty.classList.add('hidden');
+                chartCanvas.classList.remove('hidden');
+                const labels = allUpdates.map(u => new Date(u.date).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })).reverse();
+                const viewsData = allUpdates.map(u => u.views).reverse();
+                if (chartInstance) chartInstance.destroy();
+                chartInstance = new Chart(chartCanvas.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'المشاهدات',
+                            data: viewsData,
+                            borderColor: '#7c3aed',
+                            backgroundColor: 'rgba(124, 58, 237, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: { responsive: true }
+                });
+            }
+        }
+
+        // Initialize on load
+        renderAll();
+    </script>
+</body>
+</html>
